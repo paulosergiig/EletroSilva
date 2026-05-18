@@ -13,6 +13,18 @@ class DashboardViewTests(TestCase):
         self.client.login(username="tecnico", password="senha123forte")
         response = self.client.get(reverse("core:dashboard"))
         self.assertContains(response, "Painel operacional")
+        self.assertContains(response, f'action="{reverse("logout")}"')
+        self.assertContains(response, 'method="post"')
+
+    def test_logout_uses_post_and_ends_session(self):
+        User.objects.create_user(username="tecnico", password="senha123forte")
+        self.client.login(username="tecnico", password="senha123forte")
+
+        response = self.client.post(reverse("logout"))
+
+        self.assertRedirects(response, reverse("login"))
+        response = self.client.get(reverse("core:dashboard"))
+        self.assertRedirects(response, f'{reverse("login")}?next={reverse("core:dashboard")}')
 
     def test_manifest_is_available(self):
         response = self.client.get(reverse("core:manifest"))

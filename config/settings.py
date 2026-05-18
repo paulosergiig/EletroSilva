@@ -18,12 +18,12 @@ SECRET_KEY = config(
 DEBUG = config("DEBUG", default="True", cast=cast_debug)
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
-    default="127.0.0.1,localhost,0.0.0.0,testserver",
+    default="127.0.0.1,localhost,0.0.0.0,testserver,eletrosilva.pythonanywhere.com",
     cast=lambda value: [item.strip() for item in value.split(",") if item.strip()],
 )
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
-    default="",
+    default="https://eletrosilva.pythonanywhere.com",
     cast=lambda value: [item.strip() for item in value.split(",") if item.strip()],
 )
 

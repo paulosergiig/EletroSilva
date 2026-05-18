@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.decorators.cache import never_cache
 from django.db.models import Count, Sum
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
@@ -61,6 +62,7 @@ def manifest_view(request):
     )
 
 
+@never_cache
 def service_worker_view(request):
     return render(
         request,
