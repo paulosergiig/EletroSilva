@@ -23,6 +23,18 @@ class DashboardViewTests(TestCase):
         response = self.client.post(reverse("logout"))
 
         self.assertRedirects(response, reverse("login"))
+        self.assertEqual(response["Clear-Site-Data"], '"cache", "storage"')
+        response = self.client.get(reverse("core:dashboard"))
+        self.assertRedirects(response, f'{reverse("login")}?next={reverse("core:dashboard")}')
+
+    def test_logout_accepts_cached_get_link(self):
+        User.objects.create_user(username="tecnico", password="senha123forte")
+        self.client.login(username="tecnico", password="senha123forte")
+
+        response = self.client.get(reverse("logout"))
+
+        self.assertRedirects(response, reverse("login"))
+        self.assertEqual(response["Clear-Site-Data"], '"cache", "storage"')
         response = self.client.get(reverse("core:dashboard"))
         self.assertRedirects(response, f'{reverse("login")}?next={reverse("core:dashboard")}')
 

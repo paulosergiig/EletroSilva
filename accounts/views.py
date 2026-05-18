@@ -1,14 +1,24 @@
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.contrib.messages.views import SuccessMessageMixin
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.views.decorators.cache import never_cache
 from django.views.generic import ListView, UpdateView
 
 from .forms import UserProfileForm
 from .models import UserProfile
 
 User = get_user_model()
+
+
+@never_cache
+def logout_view(request):
+    logout(request)
+    response = redirect("login")
+    response["Clear-Site-Data"] = '"cache", "storage"'
+    return response
 
 
 class ProfileView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):

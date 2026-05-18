@@ -4,6 +4,8 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from accounts.views import logout_view
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -15,7 +17,7 @@ urlpatterns = [
         ),
         name="login",
     ),
-    path("sair/", auth_views.LogoutView.as_view(), name="logout"),
+    path("sair/", logout_view, name="logout"),
     path("conta/", include("accounts.urls")),
     path("clientes/", include("customers.urls")),
     path("equipamentos/", include("equipment.urls")),
