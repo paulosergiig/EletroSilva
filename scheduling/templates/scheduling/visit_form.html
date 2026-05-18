@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Visita | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Agendamento de visita{% endblock %}
+{% block content %}
+<section class="panel-card">
+    <form method="post">
+        {% csrf_token %}
+        {% include "components/form_fields.html" with form=form %}
+        <div class="d-flex gap-2">
+            <button class="btn btn-brand" type="submit">Salvar visita</button>
+            <a href="{% url 'scheduling:list' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

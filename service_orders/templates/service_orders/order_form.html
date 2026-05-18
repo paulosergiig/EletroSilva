@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}OS | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}{{ page_title|default:"Cadastro de ordem de serviço" }}{% endblock %}
+{% block content %}
+<section class="panel-card">
+    <form method="post">
+        {% csrf_token %}
+        {% include "components/form_fields.html" with form=form %}
+        <div class="d-flex gap-2">
+            <button class="btn btn-brand" type="submit">{{ submit_btn_text|default:"Salvar OS" }}</button>
+            <a href="{% url 'service_orders:list' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

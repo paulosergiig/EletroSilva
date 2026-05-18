@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.full_name }} | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Ficha do cliente{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <div class="section-header">
+        <h2>{{ customer.full_name }}</h2>
+        <a href="{% url 'customers:update' customer.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
+    </div>
+    <div class="detail-grid">
+        <div><span>Telefone</span><strong>{{ customer.phone_primary }}</strong></div>
+        <div><span>E-mail</span><strong>{{ customer.email|default:"-" }}</strong></div>
+        <div><span>Endereço</span><strong>{{ customer.full_address|default:"-" }}</strong></div>
+        <div><span>Observações</span><strong>{{ customer.notes|default:"-" }}</strong></div>
+    </div>
+</section>
+
+<section class="panel-card mb-3">
+    <div class="section-header">
+        <h2>Equipamentos</h2>
+        <a href="{% url 'equipment:create' %}" class="link-brand">Adicionar</a>
+    </div>
+    {% for item in customer.equipment_items.all %}
+        <a href="{% url 'equipment:detail' item.pk %}" class="list-card">
+            <div>
+                <strong>{{ item.get_equipment_type_display }}</strong>
+                <div>{{ item.brand }} {{ item.model }}</div>
+            </div>
+        </a>
+    {% empty %}
+        <p class="text-muted mb-0">Nenhum equipamento vinculado.</p>
+    {% endfor %}
+</section>
+
+<section class="panel-card">
+    <div class="section-header"><h2>Histórico de ordens</h2></div>
+    {% for order in customer.service_orders.all|slice:":8" %}
+        <a href="{% url 'service_orders:detail' order.pk %}" class="list-card">
+            <div>
+                <strong>OS #{{ order.order_number }}</strong>
+                <div>{{ order.get_status_display }}</div>
+            </div>
+        </a>
+    {% empty %}
+        <p class="text-muted mb-0">Nenhuma ordem registrada.</p>
+    {% endfor %}
+</section>
+{% endblock %}

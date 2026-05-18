@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Ordens | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Ordens de serviço{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-12 col-md-6">
+            <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="OS, cliente, marca ou modelo">
+        </div>
+        <div class="col-6 col-md-3">
+            <select class="form-control" name="status">
+                <option value="">Todos os status</option>
+                {% for status, label in view.model.Status.choices %}
+                    <option value="{{ status }}" {% if request.GET.status == status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-3 col-md-1"><button class="btn btn-outline-primary w-100" type="submit">OK</button></div>
+        <div class="col-3 col-md-2"><a href="{% url 'service_orders:create' %}" class="btn btn-brand w-100">Nova OS</a></div>
+    </form>
+</section>
+{% for order in orders %}
+    <a href="{% url 'service_orders:detail' order.pk %}" class="list-card mb-2">
+        <div>
+            <strong>OS #{{ order.order_number }} · {{ order.customer.full_name }}</strong>
+            <div>{{ order.equipment.brand }} {{ order.equipment.model }} · {{ order.get_service_type_display }}</div>
+        </div>
+        <span class="badge text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span>
+    </a>
+{% empty %}
+    <section class="panel-card">Nenhuma ordem encontrada.</section>
+{% endfor %}
+{% endblock %}

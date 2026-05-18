@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}OS #{{ order.order_number }} | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}OS #{{ order.order_number }}{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <div class="section-header">
+        <h2>{{ order.customer.full_name }}</h2>
+        <div class="d-flex gap-2">
+            {% if order.status != 'concluida' and order.status != 'cancelada' %}
+                <a href="{% url 'service_orders:close' order.pk %}" class="btn btn-success btn-sm"><i class="bi bi-check-circle"></i> Finalizar OS</a>
+            {% endif %}
+            <a href="{% url 'service_orders:update' order.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
+            <a href="{% url 'service_orders:pdf' order.pk %}" class="btn btn-brand btn-sm">PDF</a>
+        </div>
+    </div>
+    <div class="detail-grid">
+        <div><span>Status</span><strong>{{ order.get_status_display }}</strong></div>
+        <div><span>Prioridade</span><strong>{{ order.get_priority_display }}</strong></div>
+        <div><span>Técnico</span><strong>{% firstof order.assigned_to.get_full_name order.assigned_to.username "-" %}</strong></div>
+        <div><span>Equipamento</span><strong>{{ order.equipment.get_equipment_type_display }} - {{ order.equipment.brand }} {{ order.equipment.model }}</strong></div>
+        <div><span>Valor final</span><strong>R$ {{ order.final_value }}</strong></div>
+        <div><span>Agendamento</span><strong>{{ order.scheduled_for|date:"d/m/Y H:i"|default:"-" }}</strong></div>
+        <div><span>Problema</span><strong>{{ order.complaint }}</strong></div>
+        <div><span>Diagnóstico</span><strong>{{ order.diagnosis|default:"-" }}</strong></div>
+        <div><span>Solução</span><strong>{{ order.solution|default:"-" }}</strong></div>
+        <div><span>Peças</span><strong>{{ order.parts_used|default:"-" }}</strong></div>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <section class="panel-card">
+            <div class="section-header"><h2>Observações técnicas</h2></div>
+            <form method="post" action="{% url 'service_orders:add-note' order.pk %}" class="mb-3">
+                {% csrf_token %}
+                {% include "components/form_fields.html" with form=note_form %}
+                <button class="btn btn-outline-primary" type="submit">Registrar observação</button>
+            </form>
+            {% for note in order.technical_notes.all %}
+                <div class="timeline-item">
+                    <strong>{{ note.author|default:"Sistema" }}</strong>
+                    <div>{{ note.content }}</div>
+                    <small>{{ note.created_at|date:"d/m/Y H:i" }}</small>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">Nenhuma observação registrada.</p>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="panel-card">
+            <div class="section-header"><h2>Fotos do serviço</h2></div>
+            <form method="post" action="{% url 'service_orders:add-photo' order.pk %}" enctype="multipart/form-data" class="mb-3">
+                {% csrf_token %}
+                {% include "components/form_fields.html" with form=photo_form %}
+                <button class="btn btn-outline-primary" type="submit">Enviar foto</button>
+            </form>
+            <div class="photo-grid">
+                {% for photo in order.photos.all %}
+                    <figure class="photo-card">
+                        <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Foto da OS' }}">
+                        <figcaption>{{ photo.caption|default:"Sem legenda" }}</figcaption>
+                    </figure>
+                {% empty %}
+                    <p class="text-muted mb-0">Nenhuma foto enviada.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

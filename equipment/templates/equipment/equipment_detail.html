@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Equipamento | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Ficha do equipamento{% endblock %}
+{% block content %}
+<section class="panel-card">
+    <div class="section-header">
+        <h2>{{ equipment.get_equipment_type_display }}</h2>
+        <a href="{% url 'equipment:update' equipment.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
+    </div>
+    <div class="detail-grid">
+        <div><span>Cliente</span><strong>{{ equipment.customer.full_name }}</strong></div>
+        <div><span>Marca / modelo</span><strong>{{ equipment.brand }} {{ equipment.model }}</strong></div>
+        <div><span>Série</span><strong>{{ equipment.serial_number|default:"-" }}</strong></div>
+        <div><span>Instalação</span><strong>{{ equipment.installation_site|default:"-" }}</strong></div>
+        <div><span>Capacidade</span><strong>{{ equipment.cooling_capacity|default:"-" }}</strong></div>
+        <div><span>Observações</span><strong>{{ equipment.notes|default:"-" }}</strong></div>
+    </div>
+</section>
+{% endblock %}

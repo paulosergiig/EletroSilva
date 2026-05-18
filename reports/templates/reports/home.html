@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Relatórios | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Relatórios{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+    {% for label, total in summary.items %}
+        <div class="col-6 col-lg-3">
+            <div class="metric-card">
+                <span>{{ label|capfirst }}</span>
+                <strong>{{ total }}</strong>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+<section class="panel-card mb-3">
+    <div class="section-header">
+        <h2>Exportações</h2>
+        <a href="{% url 'reports:orders-xlsx' %}" class="btn btn-brand btn-sm">Exportar ordens em Excel</a>
+    </div>
+</section>
+<section class="panel-card">
+    <div class="section-header"><h2>Últimas ordens</h2></div>
+    {% for order in latest_orders %}
+        <a href="{% url 'service_orders:detail' order.pk %}" class="list-card">
+            <div>
+                <strong>OS #{{ order.order_number }}</strong>
+                <div>{{ order.customer.full_name }}</div>
+            </div>
+            <span>{{ order.get_status_display }}</span>
+        </a>
+    {% empty %}
+        <p class="text-muted mb-0">Sem ordens para exibir.</p>
+    {% endfor %}
+</section>
+{% endblock %}

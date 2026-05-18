@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Recebimentos | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Recebimentos{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <div class="section-header">
+        <h2>Controle financeiro simples</h2>
+        <a href="{% url 'billing:create' %}" class="btn btn-brand btn-sm">Novo recebimento</a>
+    </div>
+    {% for payment in payments %}
+        <a href="{% url 'billing:update' payment.pk %}" class="list-card">
+            <div>
+                <strong>OS #{{ payment.service_order.order_number }} · {{ payment.service_order.customer.full_name }}</strong>
+                <div>{{ payment.get_payment_method_display }} · {{ payment.get_status_display }}</div>
+            </div>
+            <span>R$ {{ payment.amount_received }}</span>
+        </a>
+    {% empty %}
+        <p class="text-muted mb-0">Nenhum recebimento registrado.</p>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Equipe | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Equipe{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <form method="get">
+        <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar usuário, nome ou e-mail">
+    </form>
+</section>
+<div class="row g-3">
+    {% for member in team_members %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="entity-card">
+                <strong>{% firstof member.get_full_name member.username %}</strong>
+                <span>{{ member.email|default:"Sem e-mail" }}</span>
+                <span>{{ member.profile.role_label|default:"Sem cargo" }}</span>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="panel-card">Nenhum usuário encontrado.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

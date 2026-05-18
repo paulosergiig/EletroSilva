@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Equipamentos | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Equipamentos{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-12 col-md-8">
+            <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar por cliente, marca, modelo ou série">
+        </div>
+        <div class="col-6 col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filtrar</button></div>
+        <div class="col-6 col-md-2"><a href="{% url 'equipment:create' %}" class="btn btn-brand w-100">Novo</a></div>
+    </form>
+</section>
+<div class="row g-3">
+    {% for equipment in equipment_list %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <a href="{% url 'equipment:detail' equipment.pk %}" class="entity-card">
+                <strong>{{ equipment.get_equipment_type_display }}</strong>
+                <span>{{ equipment.brand }} {{ equipment.model }}</span>
+                <span>{{ equipment.customer.full_name }}</span>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="panel-card">Nenhum equipamento cadastrado.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

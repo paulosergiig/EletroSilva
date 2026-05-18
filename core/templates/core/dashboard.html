@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Painel | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Painel operacional{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="metric-card"><span>Clientes</span><strong>{{ metrics.clientes }}</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="metric-card"><span>Equipamentos</span><strong>{{ metrics.equipamentos }}</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="metric-card"><span>OS ativas</span><strong>{{ metrics.os_abertas }}</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="metric-card"><span>Recebimentos pendentes</span><strong>{{ metrics.recebimentos_pendentes }}</strong></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-8">
+        <section class="panel-card">
+            <div class="section-header">
+                <h2>Ordens de serviço Abertas ou pendentes</h2>
+                <a href="{% url 'service_orders:list' %}" class="link-brand">Ver todas</a>
+            </div>
+            {% for order in active_orders %}
+                <a href="{% url 'service_orders:detail' order.pk %}" class="list-card">
+                    <div>
+                        <strong>OS #{{ order.order_number }}</strong>
+                        <div>{{ order.customer.full_name }}</div>
+                    </div>
+                    <span class="badge text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <p class="text-muted mb-0">Nenhuma OS aberta ou pendente.</p>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-12 col-lg-4">
+        <section class="panel-card">
+            <div class="section-header"><h2>Resumo financeiro</h2></div>
+            <div class="summary-line"><span>Previsto</span><strong>R$ {{ billing_summary.previsto|default:0 }}</strong></div>
+            <div class="summary-line"><span>Recebido</span><strong>R$ {{ billing_summary.recebido|default:0 }}</strong></div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <section class="panel-card">
+            <div class="section-header"><h2>Últimos Atendimentos</h2></div>
+            {% for order in recently_serviced %}
+                <div class="list-card">
+                    <div>
+                        <strong>{{ order.customer.full_name }}</strong>
+                        <div>OS #{{ order.order_number }} · {{ order.equipment.get_equipment_type_display }}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge text-bg-secondary">{{ order.finished_at|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">Nenhuma manutenção recente.</p>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="panel-card">
+            <div class="section-header"><h2>Próximas Manutenções (Pós-venda)</h2></div>
+            {% for eq in upcoming_maintenances %}
+                <a href="{{ eq.get_absolute_url }}" class="list-card">
+                    <div>
+                        <strong>{{ eq.customer.full_name }}</strong>
+                        <div>{{ eq.get_equipment_type_display }} - {{ eq.brand }}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge text-bg-warning">{{ eq.next_maintenance_date|date:"d/m/Y" }}</span>
+                        <div class="small text-muted mt-1">{{ eq.get_maintenance_status_display }}</div>
+                    </div>
+                </a>
+            {% empty %}
+                <p class="text-muted mb-0">Nenhuma manutenção programada no momento.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

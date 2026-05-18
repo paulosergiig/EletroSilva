@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Agenda | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Agenda técnica{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <div class="section-header">
+        <h2>Visitas agendadas</h2>
+        <a href="{% url 'scheduling:create' %}" class="btn btn-brand btn-sm">Nova visita</a>
+    </div>
+    {% for visit in visits %}
+        <a href="{% url 'scheduling:update' visit.pk %}" class="list-card">
+            <div>
+                <strong>{{ visit.scheduled_date|date:"d/m/Y" }} · {{ visit.get_shift_display }}</strong>
+                <div>OS #{{ visit.service_order.order_number }} · {{ visit.service_order.customer.full_name }}</div>
+            </div>
+            <span>{{ visit.technician|default:"Sem técnico" }}</span>
+        </a>
+    {% empty %}
+        <p class="text-muted mb-0">Nenhuma visita cadastrada.</p>
+    {% endfor %}
+</section>
+{% endblock %}

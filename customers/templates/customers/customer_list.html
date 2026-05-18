@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Clientes | {{ APP_DISPLAY_NAME }}{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block content %}
+<section class="panel-card mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-12 col-md-8">
+            <input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar por nome, telefone ou e-mail">
+        </div>
+        <div class="col-6 col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filtrar</button></div>
+        <div class="col-6 col-md-2"><a href="{% url 'customers:create' %}" class="btn btn-brand w-100">Novo cliente</a></div>
+    </form>
+</section>
+<div class="row g-3">
+    {% for customer in customers %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <a href="{% url 'customers:detail' customer.pk %}" class="entity-card">
+                <strong>{{ customer.full_name }}</strong>
+                <span>{{ customer.phone_primary }}</span>
+                <span>{{ customer.city }}{% if customer.state %}/{{ customer.state }}{% endif %}</span>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="panel-card">Nenhum cliente encontrado.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}
